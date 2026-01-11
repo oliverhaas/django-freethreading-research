@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+
+{% block title %}Home - Django Free-Threading Research{% endblock %}
+
+{% block content %}
+<h1>Django Free-Threading Research</h1>
+
+<p>Testing Django with Python 3.14t free-threading.</p>
+
+<h2>Recent Published Items</h2>
+
+{% if items %}
+    <ul>
+        {% for item in items %}
+            <li>
+                <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                by {{ item.author.username }}
+                ({{ item.created_at|date:"Y-m-d" }})
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No published items yet.</p>
+{% endif %}
+
+<h2>API Endpoints</h2>
+<ul>
+    <li><a href="{% url 'core:health_check' %}">Health Check</a></li>
+    <li><a href="{% url 'core:async_index' %}">Async Index</a></li>
+    <li><a href="{% url 'core:async_parallel_db' %}">Async Parallel DB</a></li>
+    <li><a href="{% url 'core:cpu_bound_async' %}?n=30">CPU Bound Async (n=30)</a></li>
+</ul>
+{% endblock %}

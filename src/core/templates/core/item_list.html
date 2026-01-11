@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+
+{% block title %}Items - Django Free-Threading Research{% endblock %}
+
+{% block content %}
+<h1>Items</h1>
+
+<p>
+    Filter by status:
+    <a href="{% url 'core:item_list' %}">All</a> |
+    <a href="{% url 'core:item_list' %}?status=draft">Draft</a> |
+    <a href="{% url 'core:item_list' %}?status=published">Published</a> |
+    <a href="{% url 'core:item_list' %}?status=archived">Archived</a>
+</p>
+
+{% if items %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Views</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></td>
+                    <td>{{ item.get_status_display }}</td>
+                    <td>{{ item.category.name }}</td>
+                    <td>{{ item.author.username }}</td>
+                    <td>{{ item.view_count }}</td>
+                    <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+        <p>
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% else %}
+    <p>No items found.</p>
+{% endif %}
+{% endblock %}

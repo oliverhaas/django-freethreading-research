@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ action }} Item - Django Free-Threading Research{% endblock %}
+
+{% block content %}
+<h1>{{ action }} Item</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <ul>
+            {% for error in form.non_field_errors %}
+                <li style="color: red;">{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <table>
+        {% for field in form %}
+            <tr>
+                <th>{{ field.label_tag }}</th>
+                <td>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <br><small>{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <ul style="color: red;">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <p>
+        <button type="submit">{{ action }}</button>
+        <a href="{% url 'core:item_list' %}">Cancel</a>
+    </p>
+</form>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ item.title }} - Django Free-Threading Research{% endblock %}
+
+{% block content %}
+<h1>{{ item.title }}</h1>
+
+<p>
+    <strong>Status:</strong> {{ item.get_status_display }}
+    {% if item.is_featured %} | <strong>Featured</strong>{% endif %}
+</p>
+
+<p>
+    <strong>Category:</strong> {{ item.category.name }}<br>
+    <strong>Author:</strong> {{ item.author.username }}<br>
+    <strong>Created:</strong> {{ item.created_at|date:"Y-m-d H:i" }}<br>
+    <strong>Updated:</strong> {{ item.updated_at|date:"Y-m-d H:i" }}<br>
+    <strong>Views:</strong> {{ item.view_count }}
+</p>
+
+{% if item.tags.exists %}
+    <p><strong>Tags:</strong>
+        {% for tag in item.tags.all %}
+            {{ tag.name }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+    </p>
+{% endif %}
+
+<hr>
+
+<div>
+    {{ item.content|linebreaks }}
+</div>
+
+<hr>
+
+{% if user.is_authenticated %}
+    <p>
+        <a href="{% url 'core:item_update' item.slug %}">Edit</a> |
+        <a href="{% url 'core:item_delete' item.slug %}">Delete</a>
+    </p>
+{% endif %}
+
+<p><a href="{% url 'core:item_list' %}">Back to list</a></p>
+{% endblock %}

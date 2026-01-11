@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django Free-Threading Research{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'core:index' %}">Home</a> |
+        <a href="{% url 'core:item_list' %}">Items</a> |
+        {% if user.is_authenticated %}
+            <a href="{% url 'core:item_create' %}">New Item</a> |
+            <a href="{% url 'admin:index' %}">Admin</a> |
+            <span>{{ user.username }}</span> |
+            <a href="{% url 'account_logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'account_login' %}">Login</a> |
+            <a href="{% url 'account_signup' %}">Sign Up</a>
+        {% endif %}
+    </nav>
+
+    <hr>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <hr>
+
+    <footer>
+        <p>Django Free-Threading Research Project</p>
+    </footer>
+</body>
+</html>

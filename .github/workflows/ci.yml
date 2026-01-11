@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.14t"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.14t (free-threaded)
+        run: uv python install 3.14t
+
+      - name: Install dependencies
+        run: uv sync --group dev --group test
+
+      - name: Run ruff check
+        run: uv run ruff check
+
+      - name: Run ruff format check
+        run: uv run ruff format --check
+
+      - name: Run ty check
+        run: uv run ty check
+
+      - name: Verify free-threading
+        run: |
+          uv run python -c "import sys; print(f'GIL enabled: {sys._is_gil_enabled()}')"
+          uv run python -c "import sys; assert not sys._is_gil_enabled(), 'GIL should be disabled'"
+
+  test-unit:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.14t
+        run: uv python install 3.14t
+
+      - name: Install dependencies
+        run: uv sync --group dev --group test
+
+      - name: Run unit tests
+        run: uv run pytest tests/unit -v --tb=short -n auto
+        env:
+          DJANGO_SETTINGS_MODULE: django_ft_research.settings.testing
+
+  test-integration:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.14t
+        run: uv python install 3.14t
+
+      - name: Install dependencies
+        run: uv sync --group dev --group test
+
+      - name: Run integration tests
+        run: uv run pytest tests/integration -v --tb=short
+        env:
+          DJANGO_SETTINGS_MODULE: django_ft_research.settings.testing
+
+  test-freethreading:
+    runs-on: ubuntu-latest
+    needs: test-unit
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.14t
+        run: uv python install 3.14t
+
+      - name: Install dependencies
+        run: uv sync --group dev --group test --group benchmark
+
+      - name: Verify GIL is disabled
+        run: |
+          uv run python -c "import sys; assert hasattr(sys, '_is_gil_enabled'), 'No free-threading support'"
+          uv run python -c "import sys; assert not sys._is_gil_enabled(), 'GIL must be disabled'"
+
+      - name: Run free-threading verification tests
+        run: uv run pytest tests/freethreading -v --tb=long
+        env:
+          DJANGO_SETTINGS_MODULE: django_ft_research.settings.testing
+          PYTHON_GIL: 0
+
+  test-e2e:
+    runs-on: ubuntu-latest
+    needs: test-integration
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.14t
+        run: uv python install 3.14t
+
+      - name: Install dependencies
+        run: uv sync --group dev --group test --group playwright
+
+      - name: Install Playwright browsers
+        run: uv run playwright install --with-deps chromium
+
+      - name: Collect static files
+        run: uv run python manage.py collectstatic --noinput
+        env:
+          DJANGO_SETTINGS_MODULE: django_ft_research.settings.testing
+
+      - name: Run E2E tests
+        run: uv run pytest tests/e2e -v --tb=short --no-skip
+        env:
+          DJANGO_SETTINGS_MODULE: django_ft_research.settings.testing
+
+  all-tests:
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration, test-freethreading, test-e2e]
+    steps:
+      - name: All tests passed
+        run: echo "All tests passed!"
